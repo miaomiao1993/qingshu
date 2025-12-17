@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>予你·心动瞬间</title>
+    <style>
+        /* 优化移动端显示 */
+        * {
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            padding: 20px;
+            touch-action: manipulation;
+        }
+        
+        .container {
+            max-width: 100%;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .heart-wrapper {
+            position: relative;
+            width: 150px;
+            height: 135px;
+            margin: 30px auto;
+            animation: heartbeat 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .heart {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, #ff6b9d, #ff4757);
+            clip-path: polygon(50% 15%, 80% 0%, 100% 25%, 50% 85%, 0% 25%, 20% 0%);
+            opacity: 0.9;
+        }
+        
+        .heart::before {
+            content: '';
+            position: absolute;
+            top: 5%;
+            left: 5%;
+            width: 90%;
+            height: 90%;
+            background: linear-gradient(45deg, #ff9a9e, #fad0c4);
+            clip-path: polygon(50% 15%, 80% 0%, 100% 25%, 50% 85%, 0% 25%, 20% 0%);
+            opacity: 0.7;
+        }
+        
+        .message-box {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            padding: 25px;
+            margin: 25px 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+        
+        .poem {
+            font-size: 18px;
+            color: #333;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            font-weight: 300;
+        }
+        
+        .author {
+            font-size: 14px;
+            color: #666;
+            font-style: italic;
+            margin-top: 10px;
+        }
+        
+        .hint {
+            font-size: 14px;
+            color: #888;
+            margin-top: 30px;
+            padding: 10px;
+            background: rgba(255,255,255,0.7);
+            border-radius: 10px;
+        }
+        
+        .btn {
+            display: inline-block;
+            margin: 20px 10px;
+            padding: 12px 25px;
+            background: linear-gradient(45deg, #ff6b9d, #ff4757);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            text-decoration: none;
+            box-shadow: 0 4px 15px rgba(255, 107, 157, 0.3);
+            transition: transform 0.3s;
+        }
+        
+        .btn:active {
+            transform: scale(0.95);
+        }
+        
+        .floating-hearts {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .floating-heart {
+            position: absolute;
+            font-size: 20px;
+            opacity: 0;
+            animation: float 5s linear infinite;
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        /* 适配不同屏幕 */
+        @media (max-width: 480px) {
+            .heart-wrapper {
+                width: 120px;
+                height: 108px;
+            }
+            
+            .poem {
+                font-size: 16px;
+            }
+            
+            .message-box {
+                padding: 20px;
+                margin: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 style="color: #ff4757; margin-bottom: 10px;">💌 予你情书</h1>
+        <p style="color: #666; margin-bottom: 30px;">穿越人海，只为与你相遇</p>
+        
+        <div class="heart-wrapper">
+            <div class="heart"></div>
+        </div>
+        
+        <div class="message-box">
+            <div class="poem" id="poem">我见过沧海的云，巫峡的雨<br>我见过一月的雪覆于白山<br>又渐变于葱茏<br>我在峨眉的林里云兴霞蔚<br>一径之后，雾水成露<br>沾于衣襟</div>
+            <div class="author" id="author">—— 而如今<br>你是我心中的四月天</div>
+        </div>
+        
+        <div style="margin: 20px 0;">
+            <button class="btn" onclick="changePoem()">换一句情话</button>
+            <button class="btn" onclick="createHearts()">撒爱心</button>
+        </div>
+        
+        <div class="hint">
+            💡 点击屏幕任意位置也可以看到惊喜哦！
+        </div>
+    </div>
+    
+    <div class="floating-hearts" id="hearts"></div>
+    
+    <script>
+        // 爱情诗句库
+        const poems = [
+            {
+                text: "我想和你一起生活，在某个小镇，共享无尽的黄昏，和绵绵不绝的钟声。",
+                author: "温泉小镇的突发奇想"
+            },
+            {
+                text: "你是我温暖的手套，暖暖的咖啡，带着阳光味道的衬衫，日复一日的梦想。",
+                author: "手心温度的爱意萌生"
+            },
+            {
+                text: "山河远阔，人间烟火，无一是你，无一不是你。",
+                author: "爬山时的小鹿乱撞"
+            },
+        
+            {
+                text: "初见乍惊欢，久处仍怦然💕",
+                author: "每次的开心瞬间"
+            },
+            {
+                text: "初次见你的时候，没想到会这样喜欢你。",
+                author: "—— I haven't thought I would love you so much"
+            },
+            {
+                text: "遇见你之前，我没想过结婚；遇见你之后，结婚我没想过别人。",
+                author: "希望你是这样想的"
+            },
+            {
+                text: "醒来觉得，甚是爱你。",
+                author: "看到未读时的笑意"
+            }
+        ];
+        
+        // DOM元素
+        const poemEl = document.getElementById('poem');
+        const authorEl = document.getElementById('author');
+        const heartsContainer = document.getElementById('hearts');
+        
+        let currentIndex = 0;
+        
+        // 更换诗句
+        function changePoem() {
+            currentIndex = (currentIndex + 1) % poems.length;
+            const poem = poems[currentIndex];
+            
+            poemEl.style.opacity = '0';
+            authorEl.style.opacity = '0';
+            
+            setTimeout(() => {
+                poemEl.innerHTML = poem.text.replace(/\n/g, '<br>');
+                authorEl.textContent = poem.author;
+                
+                poemEl.style.opacity = '1';
+                authorEl.style.opacity = '1';
+            }, 300);
+        }
+        
+        // 创建浮动爱心
+        function createHearts() {
+            for (let i = 0; i < 15; i++) {
+                setTimeout(() => {
+                    createFloatingHeart();
+                }, i * 100);
+            }
+        }
+        
+        function createFloatingHeart() {
+            const heart = document.createElement('div');
+            heart.className = 'floating-heart';
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 100 + '%';
+            heart.style.animationDuration = (Math.random() * 3 + 3) + 's';
+            heart.style.fontSize = (Math.random() * 20 + 15) + 'px';
+            heart.style.color = ['#ff6b9d', '#ff4757', '#ff9ff3', '#f368e0'][Math.floor(Math.random() * 4)];
+            
+            heartsContainer.appendChild(heart);
+            
+            setTimeout(() => {
+                heart.remove();
+            }, 5000);
+        }
+        
+        // 点击屏幕创建爱心
+        document.addEventListener('click', function(e) {
+            const clickHeart = document.createElement('div');
+            clickHeart.innerHTML = '💖';
+            clickHeart.style.position = 'absolute';
+            clickHeart.style.left = e.clientX + 'px';
+            clickHeart.style.top = e.clientY + 'px';
+            clickHeart.style.fontSize = '25px';
+            clickHeart.style.zIndex = '1000';
+            clickHeart.style.pointerEvents = 'none';
+            clickHeart.style.animation = 'heartbeat 0.8s ease-out forwards';
+            
+            document.body.appendChild(clickHeart);
+            
+            setTimeout(() => {
+                clickHeart.remove();
+            }, 1000);
+            
+            // 有30%几率更换诗句
+            if (Math.random() < 0.3) {
+                changePoem();
+            }
+        });
+        
+        // 触摸事件支持
+        document.addEventListener('touchstart', function(e) {
+            // 防止默认行为
+            e.preventDefault();
+        }, { passive: false });
+        
+        // 初始创建一些浮动爱心
+        for (let i = 0; i < 5; i++) {
+            setTimeout(() => {
+                createFloatingHeart();
+            }, i * 500);
+        }
+        
+        // 定期创建浮动爱心
+        setInterval(createFloatingHeart, 3000);
+        
+        // 页面加载完成后显示动画
+        window.addEventListener('load', function() {
+            document.body.style.opacity = '0';
+            document.body.style.transition = 'opacity 1s';
+            
+            setTimeout(() => {
+                document.body.style.opacity = '1';
+            }, 100);
+        });
+    </script>
+</body>
+</html>
